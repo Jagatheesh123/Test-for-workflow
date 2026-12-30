@@ -1,0 +1,23 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: localonlypassword
+      POSTGRES_DB: chatconnect
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat -d chatconnect"]
+      interval: 5s
+      retries: 10
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  app:
+    build: ./backend
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://chat:localonlypassword@db:5432/chatconnect
+      JWT_SECRET: local-development-only-secret-please-change
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:
